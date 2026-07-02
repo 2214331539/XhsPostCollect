@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  /* 画布与表面 */
+  --color-canvas: #f5f5f7;
+  --color-surface: #ffffff;
+
+  /* 墨色层级（苹果式近黑） */
+  --color-ink: #1d1d1f;
+  --color-ink-2: #6e6e73;
+  --color-ink-3: #a1a1a6;
+
+  /* 品牌点缀：收敛后的小红书红，只用在关键处 */
+  --color-accent: #c93b52;
+  --color-accent-deep: #ad2f43;
+  --color-accent-soft: #fdf1f3;
+
+  /* 小红书话题蓝 */
+  --color-taglink: #3b6ea5;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas,
+    monospace;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 30px rgba(0, 0, 0, 0.05);
+  --shadow-pop: 0 4px 12px rgba(0, 0, 0, 0.08), 0 24px 60px rgba(0, 0, 0, 0.14);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+::selection {
+  background: rgba(201, 59, 82, 0.15);
+}
+
+/* 隐藏预览轮播的滚动条 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
