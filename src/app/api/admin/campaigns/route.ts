@@ -1,25 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
-import { getDb, newId, addLog } from "@/lib/store";
+import {
+  addCreatorsToCampaign,
+  addLog,
+  createCampaign,
+  listCampaigns,
+  listParticipants,
+  listPosts,
+  newId,
+} from "@/lib/store";
 import type { Campaign } from "@/lib/types";
 
 export async function GET() {
   const { error } = await requireRole("admin");
   if (error) return error;
 
-  const db = getDb();
-  const campaigns = db.campaigns
-    .map((c) => {
-      const posts = db.posts.filter((p) => p.campaignId === c.id);
-      return {
-        ...c,
-        creatorCount: db.campaignCreators.filter((cc) => cc.campaignId === c.id).length,
-        postCount: posts.length,
-        pendingCount: posts.filter((p) => p.status === "SUBMITTED").length,
-        publishedCount: posts.filter((p) => p.status === "PUBLISHED_CONFIRMED" || p.status === "PUBLISHED_SUBMITTED").length,
-      };
-    })
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const campaigns = listCampaigns().map((c) => {
+    const posts = listPosts({ campaignId: c.id });
+    return {
+      ...c,
+      creatorCount: listParticipants(c.id).length,
+      postCount: posts.length,
+      pendingCount: posts.filter((p) => p.status === "SUBMITTED").length,
+      publishedCount: posts.filter((p) => p.status === "PUBLISHED_CONFIRMED" || p.status === "PUBLISHED_SUBMITTED").length,
+    };
+  });
 
   return NextResponse.json({ campaigns });
 }
@@ -46,7 +51,6 @@ export async function POST(req: NextRequest) {
   }
 
   const hashtags = splitWords(body.requiredHashtags).map((t) => (t.startsWith("#") ? t : `#${t}`));
-  const db = getDb();
   const campaign: Campaign = {
     id: newId("c"),
     name,
@@ -67,16 +71,11 @@ export async function POST(req: NextRequest) {
     createdBy: user.id,
     createdAt: new Date().toISOString(),
   };
-  db.campaigns.push(campaign);
+  createCampaign(campaign);
 
-  // 邀请指定博主（demo：直接加入）
-  const inviteIds: string[] = Array.isArray(body.creatorIds) ? body.creatorIds : [];
-  for (const creatorId of inviteIds) {
-    if (db.users.some((u) => u.id === creatorId && u.role === "creator")) {
-      db.campaignCreators.push({ campaignId: campaign.id, creatorId, joinedAt: new Date().toISOString() });
-    }
-  }
-  addLog(user.id, "创建任务", "campaign", campaign.id, `创建任务「${name}」，邀请 ${inviteIds.length} 位博主`);
+  const inviteIds: string[] = Array.isArray(body.creatorIds) ? body.creatorIds.map(String) : [];
+  const added = addCreatorsToCampaign(campaign.id, inviteIds);
+  addLog(user.id, "创建任务", "campaign", campaign.id, `创建任务「${name}」，邀请 ${added} 位博主`);
 
   return NextResponse.json({ campaign });
 }

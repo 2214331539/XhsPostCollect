@@ -36,7 +36,7 @@ export default function RegisterPage() {
         <Brand size="lg" />
         <div>
           <h1 className="text-[26px] font-semibold tracking-tight">博主注册</h1>
-          <p className="mt-1.5 text-sm text-ink-2">注册后自动加入进行中的推广任务（演示）。</p>
+          <p className="mt-1.5 text-sm text-ink-2">注册后等待管理员邀请你加入推广任务。</p>
         </div>
       </div>
 

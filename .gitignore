@@ -4,3 +4,6 @@ out
 *.log
 .DS_Store
 .env*
+
+# 本地数据库与上传文件
+data/

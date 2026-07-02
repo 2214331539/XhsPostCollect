@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
-import { getDb, newId, addLog } from "@/lib/store";
+import { addLog, addReview, findUserById, getPost, newId, updatePost } from "@/lib/store";
 import { postDetail } from "@/lib/serialize";
 import type { IssueSeverity, IssueType, ReviewIssue, ReviewRecord } from "@/lib/types";
 
@@ -10,8 +10,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (error) return error;
 
   const { id } = await params;
-  const db = getDb();
-  const post = db.posts.find((p) => p.id === id);
+  const post = getPost(id);
   if (!post) return NextResponse.json({ error: "投稿不存在" }, { status: 404 });
 
   if (post.status !== "SUBMITTED") {
@@ -45,6 +44,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   const version = post.versions.find((v) => v.id === post.currentVersionId) ?? post.versions[post.versions.length - 1];
+  const now = new Date().toISOString();
   const record: ReviewRecord = {
     id: newId("rr"),
     postId: post.id,
@@ -54,21 +54,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     decision,
     summary,
     issues,
-    createdAt: new Date().toISOString(),
+    createdAt: now,
   };
-  post.reviews.push(record);
-  post.reviewCount += 1;
-  post.updatedAt = record.createdAt;
+  addReview(record);
 
-  const creator = db.users.find((u) => u.id === post.creatorId);
+  const creator = findUserById(post.creatorId);
   if (decision === "approve") {
-    post.status = "APPROVED";
-    post.approvedAt = record.createdAt;
+    updatePost(post.id, { status: "APPROVED", approvedAt: now, reviewCount: post.reviewCount + 1, updatedAt: now });
     addLog(user.id, "审核通过", "post", post.id, `通过 ${creator?.nickname ?? ""} 的投稿（第 ${version.versionNo} 版）`);
   } else {
-    post.status = "REJECTED";
+    updatePost(post.id, { status: "REJECTED", reviewCount: post.reviewCount + 1, updatedAt: now });
     addLog(user.id, "审核打回", "post", post.id, `打回 ${creator?.nickname ?? ""} 的投稿（第 ${version.versionNo} 版），提出 ${issues.length} 条修改意见`);
   }
 
-  return NextResponse.json({ post: postDetail(post) });
+  return NextResponse.json({ post: postDetail(getPost(post.id)!) });
 }

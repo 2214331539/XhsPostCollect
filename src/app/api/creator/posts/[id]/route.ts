@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
-import { getDb, newId } from "@/lib/store";
+import {
+  getCampaign,
+  getPost,
+  insertVersion,
+  newId,
+  updatePost,
+  updateVersionContent,
+} from "@/lib/store";
 import { postDetail } from "@/lib/serialize";
 import { precheck } from "@/lib/precheck";
 import type { Asset, PostVersion } from "@/lib/types";
 
-async function findOwnPost(id: string, userId: string) {
-  const post = getDb().posts.find((p) => p.id === id);
+function findOwnPost(id: string, userId: string) {
+  const post = getPost(id);
   if (!post || post.creatorId !== userId) return null;
   return post;
 }
@@ -15,15 +22,13 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const { user, error } = await requireRole("creator");
   if (error) return error;
   const { id } = await params;
-  const post = await findOwnPost(id, user.id);
+  const post = findOwnPost(id, user.id);
   if (!post) return NextResponse.json({ error: "投稿不存在" }, { status: 404 });
 
-  const db = getDb();
-  const campaign = db.campaigns.find((c) => c.id === post.campaignId);
-  const detail = postDetail(post);
+  const campaign = getCampaign(post.campaignId);
   const version = post.versions.find((v) => v.id === post.currentVersionId) ?? post.versions[post.versions.length - 1];
   return NextResponse.json({
-    post: detail,
+    post: postDetail(post),
     precheck: campaign && version ? precheck(campaign, version) : [],
   });
 }
@@ -33,7 +38,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const { user, error } = await requireRole("creator");
   if (error) return error;
   const { id } = await params;
-  const post = await findOwnPost(id, user.id);
+  const post = findOwnPost(id, user.id);
   if (!post) return NextResponse.json({ error: "投稿不存在" }, { status: 404 });
 
   if (post.status !== "DRAFT" && post.status !== "REJECTED") {
@@ -48,7 +53,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     : [];
   const assets: Asset[] = Array.isArray(body.assets)
     ? body.assets.map((a: Record<string, unknown>, i: number) => ({
-        id: String(a.id ?? newId("asset")),
+        // 素材行 id 由服务端生成（每个版本独立成行，避免主键冲突）
+        id: newId("asset"),
         fileType: a.fileType === "video" ? ("video" as const) : ("image" as const),
         fileName: String(a.fileName ?? "素材"),
         mimeType: String(a.mimeType ?? "image/jpeg"),
@@ -60,6 +66,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const submitNote = String(body.submitNote ?? "");
 
   const latest = post.versions[post.versions.length - 1];
+  const now = new Date().toISOString();
   let version: PostVersion;
   if (latest.submittedAt) {
     // 被打回后的修改 → 生成新版本，保留历史
@@ -72,23 +79,20 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       hashtags,
       assets,
       submitNote,
-      createdAt: new Date().toISOString(),
+      createdAt: now,
     };
-    post.versions.push(version);
-    post.currentVersionId = version.id;
+    insertVersion(version);
+    updatePost(post.id, { currentVersionId: version.id, updatedAt: now });
   } else {
-    latest.title = title;
-    latest.content = content;
-    latest.hashtags = hashtags;
-    latest.assets = assets;
-    latest.submitNote = submitNote;
-    version = latest;
+    version = { ...latest, title, content, hashtags, assets, submitNote };
+    updateVersionContent(version);
+    updatePost(post.id, { updatedAt: now });
   }
-  post.updatedAt = new Date().toISOString();
 
-  const campaign = getDb().campaigns.find((c) => c.id === post.campaignId);
+  const fresh = getPost(post.id)!;
+  const campaign = getCampaign(post.campaignId);
   return NextResponse.json({
-    post: postDetail(post),
+    post: postDetail(fresh),
     precheck: campaign ? precheck(campaign, version) : [],
   });
 }

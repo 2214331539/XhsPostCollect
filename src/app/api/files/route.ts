@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
-import { getDb, newId } from "@/lib/store";
+import { newId, saveFile } from "@/lib/store";
 
-const MAX_SIZE = 25 * 1024 * 1024; // 25MB（demo 内存存储）
+const MAX_SIZE = 25 * 1024 * 1024; // 25MB
 
 export async function POST(req: NextRequest) {
   const { user, error } = await requireRole();
@@ -23,10 +23,11 @@ export async function POST(req: NextRequest) {
   }
 
   const id = newId("file");
-  getDb().files.set(id, {
+  saveFile({
     id,
     fileName: file.name,
     mimeType: file.type,
+    ownerId: user.id,
     data: Buffer.from(await file.arrayBuffer()),
   });
 

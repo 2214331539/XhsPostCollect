@@ -3,10 +3,7 @@
 import { useRef, useState } from "react";
 import type { Asset } from "@/lib/types";
 
-/**
- * 素材上传：真实文件走 /api/files（demo 存内存），
- * 也可一键添加示例图方便快速体验。
- */
+/** 素材上传：文件经 /api/files 存入服务端 */
 export default function Uploader({
   assets,
   onChange,
@@ -49,20 +46,6 @@ export default function Uploader({
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
     }
-  };
-
-  const addSample = () => {
-    const seed = `demo-${Math.random().toString(36).slice(2, 8)}`;
-    const asset: Asset = {
-      id: `local_${seed}`,
-      fileType: "image",
-      fileName: "示例图.svg",
-      mimeType: "image/svg+xml",
-      fileSize: 2048,
-      url: `/api/placeholder/${seed}?label=${encodeURIComponent("示例素材")}`,
-      sortOrder: assets.length,
-    };
-    onChange([...assets, asset]);
   };
 
   const move = (index: number, dir: -1 | 1) => {
@@ -130,24 +113,15 @@ export default function Uploader({
         ))}
 
         {!disabled && (
-          <div className="flex flex-col gap-1.5">
-            <button
-              type="button"
-              disabled={uploading}
-              onClick={() => inputRef.current?.click()}
-              className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-black/[0.15] text-ink-3 transition-colors hover:border-black/[0.3] hover:text-ink-2"
-            >
-              <span className="text-xl leading-none">{uploading ? "…" : "＋"}</span>
-              <span className="text-[11px]">{uploading ? "上传中" : "上传素材"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={addSample}
-              className="text-[11px] text-ink-3 underline-offset-2 hover:text-ink-2 hover:underline"
-            >
-              添加示例图
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => inputRef.current?.click()}
+            className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-black/[0.15] text-ink-3 transition-colors hover:border-black/[0.3] hover:text-ink-2"
+          >
+            <span className="text-xl leading-none">{uploading ? "…" : "＋"}</span>
+            <span className="text-[11px]">{uploading ? "上传中" : "上传素材"}</span>
+          </button>
         )}
       </div>
       <input
@@ -160,7 +134,7 @@ export default function Uploader({
       />
       {error && <p className="mt-2 text-xs text-accent">{error}</p>}
       <p className="mt-2 text-[11px] text-ink-3">
-        第一张为封面 · 支持图片与视频，单个不超过 25MB（demo 存于内存，重启后清空）
+        第一张为封面 · 支持图片与视频，单个不超过 25MB
       </p>
     </div>
   );

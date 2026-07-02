@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { setSessionCookie } from "@/lib/auth";
-import { getDb, hashPassword, newId, addLog } from "@/lib/store";
+import { addLog, createUser, findUserByEmail, hashPassword, newId } from "@/lib/store";
 import { safeUser } from "@/lib/serialize";
 import type { User } from "@/lib/types";
 
@@ -20,8 +20,7 @@ export async function POST(req: NextRequest) {
   if (!nickname) {
     return NextResponse.json({ error: "请填写昵称" }, { status: 400 });
   }
-  const db = getDb();
-  if (db.users.some((u) => u.email === email)) {
+  if (findUserByEmail(email)) {
     return NextResponse.json({ error: "该邮箱已注册，请直接登录" }, { status: 409 });
   }
   const user: User = {
@@ -33,13 +32,7 @@ export async function POST(req: NextRequest) {
     xhsNickname: xhsNickname || nickname,
     createdAt: new Date().toISOString(),
   };
-  db.users.push(user);
-  // demo：新注册博主自动加入进行中的任务，便于体验完整流程
-  db.campaigns
-    .filter((c) => c.status === "active")
-    .forEach((c) =>
-      db.campaignCreators.push({ campaignId: c.id, creatorId: user.id, joinedAt: new Date().toISOString() })
-    );
+  createUser(user);
   addLog(user.id, "注册", "user", user.id, `博主 ${nickname} 注册加入平台`);
 
   const res = NextResponse.json({ user: safeUser(user) });

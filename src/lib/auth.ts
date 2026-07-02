@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getDb } from "./store";
+import { findUserById } from "./store";
 import type { Role, SessionPayload, User } from "./types";
 
 const SECRET = process.env.SESSION_SECRET || "postcollect-demo-secret";
@@ -48,7 +48,7 @@ export async function getSession(): Promise<SessionPayload | null> {
 export async function getSessionUser(): Promise<User | null> {
   const session = await getSession();
   if (!session) return null;
-  return getDb().users.find((u) => u.id === session.userId) ?? null;
+  return findUserById(session.userId);
 }
 
 /** API 路由守卫：未登录或角色不符时返回带错误响应的对象 */

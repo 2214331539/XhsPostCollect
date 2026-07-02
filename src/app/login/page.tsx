@@ -7,12 +7,6 @@ import Brand from "@/components/Brand";
 import { Btn, Card, Field, Input } from "@/components/ui";
 import { api } from "@/lib/client";
 
-const demoAccounts = [
-  { label: "管理员 · 陈运营", email: "admin@demo.com", password: "admin123" },
-  { label: "博主 · 林小满", email: "lin@demo.com", password: "demo123" },
-  { label: "博主 · 阿茉", email: "mo@demo.com", password: "demo123" },
-];
-
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -89,22 +83,6 @@ export default function LoginPage() {
           </Link>
         </p>
       </Card>
-
-      <div className="mt-8 w-full max-w-[400px]">
-        <p className="mb-2.5 text-center text-xs text-ink-3">演示账号，点击直接登录</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {demoAccounts.map((acc) => (
-            <button
-              key={acc.email}
-              disabled={busy}
-              onClick={() => login(acc.email, acc.password)}
-              className="rounded-full border border-black/[0.1] bg-surface px-3.5 py-1.5 text-xs text-ink-2 transition-colors hover:border-black/[0.25] hover:text-ink"
-            >
-              {acc.label}
-            </button>
-          ))}
-        </div>
-      </div>
     </main>
   );
 }
