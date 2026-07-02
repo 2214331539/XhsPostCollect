@@ -7,3 +7,8 @@ out
 
 # 本地数据库与上传文件
 data/
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc

@@ -1,58 +1,45 @@
-import { findUserById, getCampaign } from "./store";
-import type { Post } from "./types";
+/** 后端接口返回的 DTO 类型定义（数据组装在 FastAPI 侧完成，见 backend/app/serialize.py） */
 
-export function safeUser(u: { id: string; email: string; role: string; nickname: string; xhsNickname?: string; xhsHomepageUrl?: string; fansCount?: number; contentCategory?: string; contactWechat?: string; createdAt: string }) {
-  const { id, email, role, nickname, xhsNickname, xhsHomepageUrl, fansCount, contentCategory, contactWechat, createdAt } = u;
-  return { id, email, role, nickname, xhsNickname, xhsHomepageUrl, fansCount, contentCategory, contactWechat, createdAt };
+import type { Campaign, PostStatus, PostVersion, PublishRecord, ReviewRecord } from "./types";
+
+export interface SafeUser {
+  id: string;
+  email: string;
+  role: string;
+  nickname: string;
+  xhsNickname?: string | null;
+  xhsHomepageUrl?: string | null;
+  fansCount?: number | null;
+  contentCategory?: string | null;
+  contactWechat?: string | null;
+  createdAt: string;
 }
 
-export function currentVersion(post: Post) {
-  return post.versions.find((v) => v.id === post.currentVersionId) ?? post.versions[post.versions.length - 1];
+export interface PostSummaryDto {
+  id: string;
+  status: PostStatus;
+  reviewCount: number;
+  versionCount: number;
+  versionNo: number;
+  title: string;
+  coverUrl: string | null;
+  creatorId: string;
+  creatorNickname: string;
+  creatorXhsNickname: string;
+  campaignId: string;
+  campaignName: string;
+  campaignDeadline: string | null;
+  submittedAt: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 
-/** 投稿列表行（管理端 / 用户端通用） */
-export function postSummary(post: Post) {
-  const version = currentVersion(post);
-  const creator = findUserById(post.creatorId);
-  const campaign = getCampaign(post.campaignId);
-  return {
-    id: post.id,
-    status: post.status,
-    reviewCount: post.reviewCount,
-    versionCount: post.versions.length,
-    versionNo: version?.versionNo ?? 1,
-    title: version?.title || "（未填写标题）",
-    coverUrl: version?.assets.find((a) => a.fileType === "image")?.url ?? null,
-    creatorId: post.creatorId,
-    creatorNickname: creator?.nickname ?? "未知博主",
-    creatorXhsNickname: creator?.xhsNickname ?? creator?.nickname ?? "",
-    campaignId: post.campaignId,
-    campaignName: campaign?.name ?? "未知任务",
-    campaignDeadline: campaign?.deadline ?? null,
-    submittedAt: version?.submittedAt ?? null,
-    updatedAt: post.updatedAt,
-    createdAt: post.createdAt,
-  };
+export interface PostDetailDto extends PostSummaryDto {
+  versions: PostVersion[];
+  currentVersionId: string;
+  reviews: (ReviewRecord & { reviewerNickname: string })[];
+  publishRecord: PublishRecord | null;
+  approvedAt: string | null;
+  creator: SafeUser | null;
+  campaign: Campaign | null;
 }
-
-export function postDetail(post: Post) {
-  const creator = findUserById(post.creatorId);
-  const campaign = getCampaign(post.campaignId);
-  const reviews = post.reviews.map((r) => ({
-    ...r,
-    reviewerNickname: findUserById(r.reviewerId)?.nickname ?? "管理员",
-  }));
-  return {
-    ...postSummary(post),
-    versions: post.versions,
-    currentVersionId: post.currentVersionId,
-    reviews,
-    publishRecord: post.publishRecord ?? null,
-    approvedAt: post.approvedAt ?? null,
-    creator: creator ? safeUser(creator) : null,
-    campaign: campaign ?? null,
-  };
-}
-
-export type PostSummaryDto = ReturnType<typeof postSummary>;
-export type PostDetailDto = ReturnType<typeof postDetail>;
