@@ -8,6 +8,8 @@ from fastapi.responses import Response
 from . import repo
 from .config import COOKIE_NAME, COOKIE_SECURE, SESSION_SECRET, SESSION_TTL
 
+ACTIVE_ROLES = {"admin", "creator"}
+
 
 class ApiError(Exception):
     """业务错误：统一转成 {"error": message} 响应"""
@@ -53,7 +55,10 @@ def get_current_user(request: Request) -> Optional[dict]:
     except jwt.PyJWTError:
         return None
     user_id = payload.get("userId")
-    return repo.find_user_by_id(user_id) if user_id else None
+    user = repo.find_user_by_id(user_id) if user_id else None
+    if not user or user["role"] not in ACTIVE_ROLES:
+        return None
+    return user
 
 
 def require_user(request: Request) -> dict:

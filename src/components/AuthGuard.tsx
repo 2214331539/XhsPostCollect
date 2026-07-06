@@ -28,7 +28,9 @@ export default function AuthGuard({
           return;
         }
         if (d.user.role !== role) {
-          router.replace(d.user.role === "admin" ? "/admin" : "/creator");
+          if (d.user.role === "admin") router.replace("/admin");
+          else if (d.user.role === "creator") router.replace("/creator");
+          else router.replace("/login");
           return;
         }
         setUser(d.user);

@@ -12,7 +12,9 @@ export default function Home() {
       .then((r) => r.json())
       .then((d) => {
         if (!d.user) router.replace("/login");
-        else router.replace(d.user.role === "admin" ? "/admin" : "/creator");
+        else if (d.user.role === "admin") router.replace("/admin");
+        else if (d.user.role === "creator") router.replace("/creator");
+        else router.replace("/login");
       })
       .catch(() => router.replace("/login"));
   }, [router]);

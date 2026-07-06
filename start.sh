@@ -11,7 +11,9 @@ cd "$(dirname "$0")"
 
 PORT="${PORT:-3100}"
 BACKEND_PORT="${BACKEND_PORT:-8100}"
+MAIN_SYSTEM_URL="${MAIN_SYSTEM_URL:-http://localhost:3000}"
 export BACKEND_URL="http://localhost:$BACKEND_PORT"
+export NEXT_PUBLIC_MAIN_SYSTEM_URL="$MAIN_SYSTEM_URL"
 
 echo "════════════════════════════════════════"
 echo "  拾章 · 素人博主内容审核平台"
@@ -55,6 +57,7 @@ done
 echo ""
 echo "  前端：      http://localhost:$PORT"
 echo "  后端 API：  http://localhost:$BACKEND_PORT/api（文档 /api/docs）"
+echo "  返回系统：  $MAIN_SYSTEM_URL"
 echo "  管理员：    admin@demo.com / admin123（可用 ADMIN_* 环境变量覆盖）"
 echo ""
 echo "  按 Ctrl+C 同时停止前后端"

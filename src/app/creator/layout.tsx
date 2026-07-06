@@ -4,6 +4,7 @@ import Link from "next/link";
 import AuthGuard from "@/components/AuthGuard";
 import Brand from "@/components/Brand";
 import LogoutButton from "@/components/LogoutButton";
+import ReturnToMainSystem from "@/components/ReturnToMainSystem";
 import { Avatar } from "@/components/ui";
 
 export default function CreatorLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,7 @@ export default function CreatorLayout({ children }: { children: React.ReactNode 
                 >
                   我的任务
                 </Link>
+                <ReturnToMainSystem />
                 <span className="mx-1 h-4 w-px bg-black/[0.1]" />
                 <span className="flex items-center gap-2 text-[13px] text-ink-2">
                   <Avatar name={user.nickname} size={26} />

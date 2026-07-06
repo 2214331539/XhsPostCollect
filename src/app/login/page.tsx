@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useState } from "react";
 import Brand from "@/components/Brand";
+import ReturnToMainSystem from "@/components/ReturnToMainSystem";
 import { Btn, Card, Field, Input } from "@/components/ui";
 import { api } from "@/lib/client";
+import { mainSystemLoginUrl } from "@/lib/mainSystem";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,6 +33,9 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <div className="absolute right-5 top-5">
+        <ReturnToMainSystem variant="public" />
+      </div>
       <div className="mb-10 flex flex-col items-center gap-4 text-center">
         <Brand size="lg" />
         <div>
@@ -78,9 +82,12 @@ export default function LoginPage() {
 
         <p className="mt-5 text-center text-[13px] text-ink-2">
           还没有账号？
-          <Link href="/register" className="ml-1 font-medium text-ink underline-offset-2 hover:underline">
+          <a
+            href={mainSystemLoginUrl("creator-register")}
+            className="ml-1 font-medium text-ink underline-offset-2 hover:underline"
+          >
             博主注册
-          </Link>
+          </a>
         </p>
       </Card>
     </main>

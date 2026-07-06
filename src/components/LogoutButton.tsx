@@ -1,15 +1,16 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { mainSystemLoginUrl } from "@/lib/mainSystem";
 
 export default function LogoutButton() {
-  const router = useRouter();
   return (
     <button
       onClick={async () => {
-        await fetch("/api/auth/logout", { method: "POST" });
-        router.replace("/login");
-        router.refresh();
+        try {
+          await fetch("/api/auth/logout", { method: "POST" });
+        } finally {
+          window.location.assign(mainSystemLoginUrl());
+        }
       }}
       className="rounded-full px-3 py-1.5 text-[13px] text-ink-2 transition-colors hover:bg-black/[0.05] hover:text-ink"
     >
